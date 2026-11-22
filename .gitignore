@@ -21,7 +21,6 @@ _CPack_Packages/
 *.so
 *.dylib
 *.exe
-server
 httpserver
 *_tests
 tests_runner
