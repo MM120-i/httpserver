@@ -1,5 +1,6 @@
 #pragma once
 
+//#include <cstddef>
 #include <stddef.h>
 
 #ifdef __cplusplus
@@ -50,6 +51,7 @@ typedef struct http_request {
 
 http_parse_error_t http_parse(const char* buf, size_t len, http_request_t* out);
 const http_header_t* http_header_get(const struct http_request* req, const char* name);
+http_parse_error_t http_parse_ex(const char *buf, size_t len, http_request_t *out, size_t *consumed);
 
 #ifdef __cplusplus
 }

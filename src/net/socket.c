@@ -12,9 +12,8 @@
 int tcp_create(void) {
     const int fd = socket(AF_INET, SOCK_STREAM, 0);
 
-    if (fd == -1) {
+    if(fd == -1)
         return -1;
-    }
 
 #ifdef SO_NOSIGPIPE
     const int one = 1;
@@ -36,9 +35,8 @@ int tcp_bind(int socket_fd, unsigned short port) {
     addr.sin_port = htons(port);
     addr.sin_addr.s_addr = INADDR_ANY;
 
-    if (bind(socket_fd, (const struct sockaddr*)&addr, sizeof(addr)) == -1) {
+    if(bind(socket_fd, (const struct sockaddr*)&addr, sizeof(addr)) == -1)
         return -1;
-    }
 
     return 0;
 }
@@ -51,13 +49,11 @@ int tcp_accept(int listener_fd) {
     while (1) {
         const int client = accept(listener_fd, NULL, NULL);
 
-        if (client >= 0) {
+        if(client >= 0)
             return client;
-        }
 
-        if (errno == EINTR) {
+        if(errno == EINTR)
             continue;
-        }
 
         return -1;
     }
@@ -96,15 +92,13 @@ int tcp_peer_name(int fd, char* buf, int len) {
     struct sockaddr_in addr = {0};
     socklen_t addr_len = sizeof(addr);
 
-    if (getpeername(fd, (struct sockaddr*)&addr, &addr_len) == -1) {
+    if(getpeername(fd, (struct sockaddr*)&addr, &addr_len) == -1)
         return -1;
-    }
 
     char ip[INET_ADDRSTRLEN] = {0};
 
-    if (inet_ntop(AF_INET, &addr.sin_addr, ip, sizeof(ip)) == NULL) {
+    if(inet_ntop(AF_INET, &addr.sin_addr, ip, sizeof(ip)) == NULL)
         return -1;
-    }
 
     snprintf(buf, len, "%s:%d", ip, ntohs(addr.sin_port));
     return 0;
@@ -113,15 +107,13 @@ int tcp_peer_name(int fd, char* buf, int len) {
 int tcp_buffer_sizes(int fd, int* send_size, int* recv_size) {
     socklen_t opt_len = sizeof(*send_size);
 
-    if (getsockopt(fd, SOL_SOCKET, SO_SNDBUF, send_size, &opt_len) == -1) {
+    if(getsockopt(fd, SOL_SOCKET, SO_SNDBUF, send_size, &opt_len) == -1)
         return -1;
-    }
 
     opt_len = sizeof(*recv_size);
 
-    if (getsockopt(fd, SOL_SOCKET, SO_RCVBUF, recv_size, &opt_len) == -1) {
+    if(getsockopt(fd, SOL_SOCKET, SO_RCVBUF, recv_size, &opt_len) == -1)
         return -1;
-    }
 
     return 0;
 }
@@ -150,6 +142,23 @@ ssize_t tcp_recv(int socket_fd, void *buf, size_t len) {
 
         if(n >= 0)
             return n;
+
+        if(errno == EINTR)
+            continue;
+
+        return -1;
+    }
+}
+
+ssize_t tcp_send(int socket_fd, const void *buf, size_t len) {
+    while(1){
+#ifdef MSG_NOSIGNAL
+        const size_t n = send(socket_fd, buf, len, MSG_NOSIGNAL);
+#else
+        const ssizet n = send(socket_fd, buf, len, 0);
+#endif
+        if(n >= 0)
+            return (ssize_t)n;
 
         if(errno == EINTR)
             continue;

@@ -28,9 +28,9 @@ namespace detail {
     }
 }
 
-inline std::optional<HttpRequest> parse_http(std::string_view raw, http_parse_error_t *err = nullptr){
+inline std::optional<HttpRequest> parse_http(std::string_view raw, http_parse_error_t *err = nullptr, size_t *consumed = nullptr){
     http_request_t c_req;
-    const http_parse_error_t rc = http_parse(raw.data(), raw.size(), &c_req);
+    const http_parse_error_t rc = http_parse_ex(raw.data(), raw.size(), &c_req, consumed);
 
     if(err != nullptr)
         *err = rc;

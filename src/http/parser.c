@@ -158,7 +158,10 @@ static http_parse_error_t parse_body(const char *p, const char *end, http_reques
     return HTTP_PARSE_OK;
 }
 
-http_parse_error_t http_parse(const char *buf, size_t len, http_request_t *out){
+http_parse_error_t http_parse_ex(const char *buf, size_t len, http_request_t *out, size_t *consumed){
+    if(consumed != NULL)
+        *consumed = 0;
+
     if(buf == NULL || out == NULL || len == 0)
         return HTTP_PARSE_EMPTY;
 
@@ -168,16 +171,34 @@ http_parse_error_t http_parse(const char *buf, size_t len, http_request_t *out){
     memset(out, 0, sizeof(*out));
     const char *end = buf + len;
     const char *next = NULL;
-
     http_parse_error_t err = parse_request_line(buf, end, out, &next);
+
     if(err != HTTP_PARSE_OK)
         return err;
 
     err = parse_headers(next, end, out, &next);
+
     if(err != HTTP_PARSE_OK)
         return err;
 
-    return parse_body(next, end, out);
+    err = parse_body(next, end, out);
+
+    if(err != HTTP_PARSE_OK)
+        return err;
+
+    if(consumed != NULL){
+        const char *request_end = (out->body != NULL) 
+                        ? out->body + out->body_len
+                        : next;
+
+        *consumed = (size_t)(request_end - buf);
+    }
+
+    return HTTP_PARSE_OK;
+}
+
+http_parse_error_t http_parse(const char* buf, size_t len, http_request_t* out){
+    return http_parse_ex(buf, len, out, NULL);
 }
 
 const http_header_t *http_header_get(const struct http_request *req, const char *name){

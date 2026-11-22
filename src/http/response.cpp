@@ -81,10 +81,10 @@ int http_status_for_error(http_parse_error_t error) {
     }
 }
 
-std::string serialize_response(const HttpResponse &response){
+std::string serialize_response(const HttpResponse &response, bool keep_alive){
     for(const auto &[name, value] : response.headers)
         if(has_crlf(name) || has_crlf(value))
-            return serialize_response(make_response(500, "Internal Server Error\n"));
+            return serialize_response(make_response(500, "Internal Server Error\n"), keep_alive);
     
     std::string content_type = k_default_content_type;
 
@@ -101,12 +101,14 @@ std::string serialize_response(const HttpResponse &response){
     out += "\r\n";
     out += "Content-Type: " + content_type + "\r\n";
     out += "Content-Length: " + std::to_string(response.body.size()) + "\r\n";
-    out += "Connection: close\r\n";
+    
+    out += (keep_alive 
+        ? "Connection: keep-alive\r\n"
+        : "Connection: close\r\n");
     
     for(const auto &[name, value] : response.headers){
         if(is_reserved_header(name))
             continue;
-
         out.append(name).append(": ").append(value).append("\r\n");
     }
 
