@@ -8,8 +8,7 @@
 
 static const char k_request[] = "GET / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
 
-int
-main(void) {
+int main(void) {
     struct addrinfo hints = {0};
     hints.ai_family = AF_UNSPEC;
     hints.ai_socktype = SOCK_STREAM;
@@ -29,13 +28,11 @@ main(void) {
     for (struct addrinfo* address = list; address != NULL; address = address->ai_next) {
         socket_fd = socket(address->ai_family, address->ai_socktype, address->ai_protocol);
 
-        if (socket_fd == -1) {
+        if (socket_fd == -1) 
             continue;
-        }
 
-        if (connect(socket_fd, address->ai_addr, address->ai_addrlen) == 0) {
+        if (connect(socket_fd, address->ai_addr, address->ai_addrlen) == 0) 
             break;
-        }
 
         close(socket_fd);
         socket_fd = -1;

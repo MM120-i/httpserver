@@ -1,7 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
+
 #include <cstddef>
+#include <string>
 #include <string_view>
 #include <sys/socket.h>
+#include <utility>
 
 #include "../src/server/connection.hpp"
 #include "../src/net/socket.hpp"

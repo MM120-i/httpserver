@@ -9,8 +9,8 @@
 #include <cerrno>
 #include <cstddef>
 #include <cstring>
-#include <cwctype>
 #include <string_view>
+#include <utility>
 
 namespace {
     bool ascii_equal_ci(std::string_view a, std::string_view b){
@@ -21,7 +21,7 @@ namespace {
             const auto ca = static_cast<unsigned char>(a[i]);
             const auto cb = static_cast<unsigned char>(b[i]);
 
-            if(std::tolower(ca) != std::towlower(cb))
+            if(std::tolower(ca) != std::tolower(cb))
                 return false;
         }
 

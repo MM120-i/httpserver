@@ -36,9 +36,8 @@ class Socket {
     }
 
     void reset(int socket_fd = -1) noexcept {
-        if (fd_ >= 0) {
+        if (fd_ >= 0) 
             tcp_close(fd_);
-        }
 
         fd_ = socket_fd;
     }

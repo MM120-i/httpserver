@@ -24,7 +24,15 @@ message(STATUS "C compiler: ${CMAKE_C_COMPILER_ID} ${CMAKE_C_COMPILER_VERSION}")
 message(STATUS "CXX compiler: ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
 message(STATUS "USE_EPOLL: ${USE_EPOLL}")
 
-add_executable(server src/main.cpp src/net/socket.c src/net/poller.cpp src/http/parser.c src/http/response.cpp src/routing/router.cpp src/concurrency/thread_pool.cpp)
+add_executable(server
+    src/main.cpp
+    src/server/server.cpp
+    src/server/connection.cpp
+    src/net/socket.c
+    src/net/poller.cpp
+    src/http/parser.c
+    src/http/response.cpp
+    src/routing/router.cpp)
 target_include_directories(server PRIVATE src)
 target_link_libraries(server PRIVATE Threads::Threads)
 
@@ -61,3 +69,11 @@ add_executable(poller_tests tests/test_poller.cpp src/net/poller.cpp src/net/soc
 target_include_directories(poller_tests PRIVATE src)
 target_link_libraries(poller_tests PRIVATE Catch2::Catch2WithMain)
 add_test(NAME poller_tests COMMAND poller_tests)
+
+add_executable(connection_tests tests/test_connection.cpp
+               src/server/connection.cpp src/net/socket.c
+               src/http/parser.c src/http/response.cpp
+               src/routing/router.cpp)
+target_include_directories(connection_tests PRIVATE src)
+target_link_libraries(connection_tests PRIVATE Catch2::Catch2WithMain)
+add_test(NAME connection_tests COMMAND connection_tests)

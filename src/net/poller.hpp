@@ -64,5 +64,5 @@ public:
     bool add(int fd, PollEvent events, Trigger trigger = Trigger::Level);
     bool modify(int fd, PollEvent events, Trigger trigger = Trigger::Level);
     bool remove(int fd);
-    int wait(std::vector<ReadyEvent> &ready, int timeout_ms);
+    int wait(std::vector<ReadyEvent> &ready, int timeout_ms) const;
 };

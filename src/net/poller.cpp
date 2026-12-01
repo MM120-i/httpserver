@@ -243,7 +243,7 @@ bool Poller::remove(int fd){
     return true;
 }
 
-int Poller::wait(std::vector<ReadyEvent> &ready, int timeout_ms){
+int Poller::wait(std::vector<ReadyEvent> &ready, int timeout_ms) const {
     if(!valid())
         return -1;
 

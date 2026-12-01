@@ -153,12 +153,12 @@ ssize_t tcp_recv(int socket_fd, void *buf, size_t len) {
 ssize_t tcp_send(int socket_fd, const void *buf, size_t len) {
     while(1){
 #ifdef MSG_NOSIGNAL
-        const size_t n = send(socket_fd, buf, len, MSG_NOSIGNAL);
+        const ssize_t n = send(socket_fd, buf, len, MSG_NOSIGNAL);
 #else
-        const ssizet n = send(socket_fd, buf, len, 0);
+        const ssize_t n = send(socket_fd, buf, len, 0);
 #endif
         if(n >= 0)
-            return (ssize_t)n;
+            return n;
 
         if(errno == EINTR)
             continue;
