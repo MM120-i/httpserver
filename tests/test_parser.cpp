@@ -119,3 +119,39 @@ TEST_CASE("every truncation is safe (mini-fuzz)", "[parser][fuzz]") {
     http_request_t req;
     CHECK(parse_str(full, &req) == HTTP_PARSE_OK);
 }
+
+TEST_CASE("http_parse_ex reports consumed bytes for pipelining", "[parser]") {
+    const std::string first = "GET /hello HTTP/1.1\r\nHost: localhost\r\n\r\n";
+    const std::string second = "POST /users HTTP/1.1\r\nContent-Length: 3\r\n\r\nabc";
+    const std::string both = first + second;
+
+    http_request_t req;
+    size_t consumed = 0;
+
+    REQUIRE(http_parse_ex(both.data(), both.size(), &req, &consumed) == HTTP_PARSE_OK);
+    CHECK(consumed == first.size());
+    CHECK(std::string_view(req.target, req.target_len) == "/hello");
+
+    size_t second_consumed = 0;
+
+    REQUIRE(http_parse_ex(
+        both.data() + consumed,
+        both.size() - consumed,
+        &req,
+        &second_consumed
+    ) == HTTP_PARSE_OK);
+
+    CHECK(second_consumed == second.size());
+    CHECK(std::string_view(req.target, req.target_len) == "/users");
+    CHECK(req.body_len == 3);
+}
+
+TEST_CASE("http_parse_ex reports zero consumed for incomplete input", "[parser]") {
+    const std::string partial = "GET /hello HTTP/1.1\r\nHost: local";
+
+    http_request_t req;
+    size_t consumed = 999;
+
+    CHECK(http_parse_ex(partial.data(), partial.size(), &req, &consumed) == HTTP_PARSE_INCOMPLETE);
+    CHECK(consumed == 0);
+}

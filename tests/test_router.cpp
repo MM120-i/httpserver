@@ -109,3 +109,15 @@ TEST_CASE("reserved headers are computed by the serializer", "[router]"){
     CHECK(raw.find("Content-Type: application/json\r\n") != std::string::npos);
     CHECK(raw.find("Content-Type: text/plain") == std::string::npos);
 }
+
+TEST_CASE("serialize_response honors keep alive", "[router]") {
+    const std::string open = serialize_response(make_response(200, "hi"), true);
+
+    CHECK(open.find("Connection: keep-alive\r\n") != std::string::npos);
+    CHECK(open.find("Connection: close\r\n") == std::string::npos);
+
+    const std::string closed = serialize_response(make_response(200, "hi"), false);
+
+    CHECK(closed.find("Connection: close\r\n") != std::string::npos);
+    CHECK(closed.find("Connection: keep-alive\r\n") == std::string::npos);
+}
